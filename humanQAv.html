@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<title>HumanQA — Verified Human Testing Bounties | Built on Alien</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060810;--bg2:#0c0f1a;--bg3:#101422;--bgi:#080b14;--bdr:#171d32;--cy:#00e5ff;--cyd:#00e5ff33;--cyg:#00e5ff12;--gn:#00ffaa;--gnd:#00ffaa33;--pu:#8b5cf6;--pud:#8b5cf633;--or:#ff9f43;--ord:#ff9f4333;--rd:#ff4d6a;--tx:#e4e8f7;--tx2:#7681a6;--tx3:#3c4467;--gr:linear-gradient(135deg,#00e5ff,#8b5cf6,#ff4d6a);--r:14px;--rs:10px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+.bg-grid{position:fixed;inset:0;background-image:linear-gradient(var(--bdr) 1px,transparent 1px),linear-gradient(90deg,var(--bdr) 1px,transparent 1px);background-size:50px 50px;opacity:.1;pointer-events:none}
+.bg-orb{position:fixed;border-radius:50%;filter:blur(100px);opacity:.1;pointer-events:none}
+.orb1{width:500px;height:500px;top:-150px;left:-100px;background:#00e5ff}
+.orb2{width:500px;height:500px;bottom:-150px;right:-100px;background:#8b5cf6}
+.app{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:0 14px;min-height:100vh}
+.hdr{padding:20px 0 14px;text-align:center}
+.logo-row{display:inline-flex;align-items:center;gap:10px;margin-bottom:4px}
+.logo-dot{width:32px;height:32px;border-radius:50%;background:var(--gr);display:flex;align-items:center;justify-content:center;font-size:16px;position:relative}
+.logo-dot::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1.5px solid var(--cyd);animation:ring 3s ease-in-out infinite}
+.logo-name{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo-sub{font-size:11px;color:var(--tx2);letter-spacing:1.5px;text-transform:uppercase;font-weight:500}
+.pw{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0 14px;flex-wrap:wrap}
+.pw-l{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.pw-c{font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 8px;border-radius:4px;border:1px solid var(--bdr);color:var(--tx2);background:var(--bg2);display:inline-flex;align-items:center;gap:4px}
+.pw-c .i{font-size:11px}
+.ibar{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:13px 14px;margin:0 0 14px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.ibar::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--cyg),transparent);opacity:0;transition:.3s}
+.ibar:hover::before{opacity:1}
+.ibar.vf{border-color:var(--gnd)}
+.ibar.vf::before{background:linear-gradient(90deg,#00ffaa10,transparent);opacity:1}
+.iava{width:38px;height:38px;border-radius:50%;background:var(--bdr);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;position:relative}
+.iava .bdg{position:absolute;bottom:-2px;right:-2px;width:15px;height:15px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:8px;border:2px solid var(--bg2)}
+.vf .iava .bdg{background:var(--gn)}
+.iinf{flex:1}.ilbl{font-size:10px;color:var(--tx2)}
+.ival{font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px}
+.ival .dt{width:6px;height:6px;border-radius:50%;background:var(--tx3)}
+.vf .ival .dt{background:var(--gn);box-shadow:0 0 8px var(--gnd)}
+.ibtn{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--cy);background:var(--cyg);padding:5px 10px;border-radius:16px;border:1px solid var(--cyd);white-space:nowrap}
+.vf .ibtn{color:var(--gn);background:#00ffaa10;border-color:var(--gnd)}
+.tabs{display:flex;gap:3px;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:3px;margin-bottom:14px}
+.tab{flex:1;text-align:center;padding:9px 0;border-radius:var(--rs);font-size:12px;font-weight:600;color:var(--tx2);cursor:pointer;transition:.25s;border:none;background:none;font-family:'Outfit',sans-serif}
+.tab:hover{color:var(--tx)}.tab.on{background:var(--bg);color:var(--tx);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.st{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rs);padding:11px 8px;text-align:center}
+.stv{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;color:var(--cy)}
+.stv.g{color:var(--gn)}.stv.p{color:var(--pu)}
+.stl{font-size:9px;color:var(--tx2);text-transform:uppercase;letter-spacing:.7px;margin-top:2px}
+.shdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sttl{font-size:14px;font-weight:700}
+.sbdg{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--gn);background:#00ffaa10;padding:3px 8px;border-radius:12px;border:1px solid var(--gnd);letter-spacing:.5px}
+.bty{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;margin-bottom:10px;transition:.3s;animation:up .5s ease backwards;cursor:pointer}
+.bty:hover{border-color:var(--cyd);background:var(--bg3)}
+.bty.full{opacity:.45;cursor:default}.bty.full:hover{border-color:var(--bdr);background:var(--bg2)}
+.btop{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.btag{font-family:'JetBrains Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:.7px;padding:2px 7px;border-radius:4px}
+.tqa{background:var(--cyg);color:var(--cy);border:1px solid var(--cyd)}
+.ton{background:var(--pud);color:var(--pu);border:1px solid var(--pud)}
+.tbg{background:var(--ord);color:var(--or);border:1px solid var(--ord)}
+.tux{background:#ff4d6a22;color:var(--rd);border:1px solid #ff4d6a33}
+.tcd{background:#22d3ee18;color:#22d3ee;border:1px solid #22d3ee33}
+.bfl{font-family:'JetBrains Mono',monospace;font-size:8px;padding:2px 7px;border-radius:4px}
+.bsp{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--tx3);background:var(--bg);padding:2px 6px;border-radius:4px;border:1px solid var(--bdr);display:flex;align-items:center;gap:3px}
+.bsp .si{font-size:10px}
+.brw{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--gn);display:flex;align-items:center;gap:3px}
+.brw .cn{width:14px;height:14px;border-radius:50%;background:var(--gr);display:inline-flex;align-items:center;justify-content:center;font-size:7px}
+.bttl{font-size:15px;font-weight:700;line-height:1.35;margin-bottom:3px;letter-spacing:-.2px}
+.bdsc{font-size:11px;color:var(--tx2);line-height:1.45;margin-bottom:10px}
+.bmta{display:flex;align-items:center;gap:10px;font-size:10px;color:var(--tx3)}
+.bmta span{display:flex;align-items:center;gap:3px}
+.bmta .lv{color:var(--gn)}.bmta .lv::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--gn);animation:blink 1.5s ease-in-out infinite;display:inline-block}
+.bmta .cl{color:var(--rd)}
+.prw{margin-top:10px}.prb{height:3px;background:var(--bdr);border-radius:2px;overflow:hidden}
+.prf{height:100%;background:var(--gr);border-radius:2px;transition:width .8s cubic-bezier(.16,1,.3,1)}
+.prl{display:flex;justify-content:space-between;margin-top:3px;font-size:9px;color:var(--tx3)}
+.prl .dn{color:var(--cy)}
+.tl{margin:12px 0 0;display:flex;flex-direction:column;gap:5px}
+.ti{display:flex;align-items:center;gap:9px;padding:9px 11px;background:var(--bg);border:1px solid var(--bdr);border-radius:var(--rs);cursor:pointer;transition:.25s;font-size:12px;color:var(--tx2)}
+.ti:hover{border-color:var(--cyd);color:var(--tx)}
+.tc{width:18px;height:18px;border-radius:5px;border:2px solid var(--tx3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.25s;font-size:10px}
+.ti.ck{border-color:var(--gnd);color:var(--tx)}
+.ti.ck .tc{background:var(--gn);border-color:var(--gn);color:var(--bg)}
+.ti.ck .tt{text-decoration:line-through;opacity:.6}
+.tt{flex:1}
+.sbtn{width:100%;margin-top:12px;background:var(--gr);color:#fff;border:none;padding:12px;border-radius:var(--rs);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:.3s;opacity:.4;pointer-events:none}
+.sbtn.rdy{opacity:1;pointer-events:auto}.sbtn.rdy:hover{box-shadow:0 4px 24px #00e5ff33}
+.sbtn.done{background:var(--gn);opacity:1;pointer-events:none}
+.fcard{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:18px}
+.fcard h2{font-size:15px;margin-bottom:3px}.fcard .sub{font-size:11px;color:var(--tx2);margin-bottom:16px}
+.fg{margin-bottom:14px}.fl{font-size:10px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px;display:block}
+.fi{width:100%;background:var(--bgi);border:1.5px solid var(--bdr);border-radius:var(--rs);padding:10px 11px;color:var(--tx);font-family:'Outfit',sans-serif;font-size:12px;outline:none;transition:.2s}
+.fi:focus{border-color:var(--cy)}textarea.fi{resize:none;min-height:55px}
+.chr{display:flex;gap:5px;flex-wrap:wrap}
+.ch{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.4px;padding:5px 10px;border-radius:14px;border:1.5px solid var(--bdr);background:none;color:var(--tx2);cursor:pointer;transition:.2s}
+.ch:hover{border-color:var(--cyd);color:var(--tx)}.ch.on{border-color:var(--cy);color:var(--cy);background:var(--cyg)}
+.pbtn{width:100%;background:var(--gr);color:#fff;border:none;padding:12px;border-radius:var(--rs);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-top:4px;transition:.3s}
+.pbtn:hover{box-shadow:0 4px 24px #00e5ff33}.pbtn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.wbal{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:22px;text-align:center;margin-bottom:12px}
+.wbal .wl{font-size:11px;color:var(--tx2);margin-bottom:3px}
+.wbal .wa{font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:700;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.wbal .wu{font-size:12px;color:var(--tx2);margin-top:2px}
+.wbtns{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.wbtns button{flex:1;max-width:130px;padding:9px;border-radius:var(--rs);font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer}
+.wb1{border:1.5px solid var(--cyd);background:var(--cyg);color:var(--cy)}
+.wb2{border:1.5px solid var(--bdr);background:none;color:var(--tx2)}
+.hi{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rs);padding:11px 13px;margin-bottom:7px;display:flex;align-items:center;gap:10px}
+.hic{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.hin{flex:1}.hil{font-size:12px;font-weight:600}.hit{font-size:10px;color:var(--tx3)}
+.hia{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700}
+.bw{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;margin:20px 0;text-align:center}
+.bw .bwt{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:10px}
+.bwg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.bwi{font-family:'JetBrains Mono',monospace;font-size:9px;padding:5px 10px;border-radius:6px;border:1px solid var(--bdr);color:var(--tx2);background:var(--bg);display:flex;align-items:center;gap:4px}
+.bwi .bwc{font-size:12px}.bwi.hl{border-color:var(--cyd);color:var(--cy);background:var(--cyg)}
+.ov{position:fixed;inset:0;background:rgba(6,8,16,.88);backdrop-filter:blur(16px);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}
+.mdl{background:var(--bg2);border:1px solid var(--bdr);border-radius:20px 20px 0 0;width:100%;max-width:460px;max-height:85vh;overflow-y:auto;padding:22px 18px 34px;animation:up .4s cubic-bezier(.16,1,.3,1)}
+.mbar{width:34px;height:4px;background:var(--tx3);border-radius:2px;margin:0 auto 16px}
+.vico{width:68px;height:68px;border-radius:50%;background:var(--gr);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 14px;animation:ring 2s ease-in-out infinite}
+.vs{text-align:left;margin:14px 0;display:flex;flex-direction:column;gap:9px}
+.vst{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--tx3)}
+.vst .sn{width:24px;height:24px;border-radius:50%;background:var(--bg);border:1.5px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--cy);flex-shrink:0}
+.vst.d .sn{background:var(--gn);border-color:var(--gn);color:var(--bg)}
+.vst.d{color:var(--tx)}.vst.a .sn{border-color:var(--cy);animation:ring 1.5s ease-in-out infinite}.vst.a{color:var(--tx)}
+.scb{height:3px;background:var(--bdr);border-radius:2px;margin:14px 0;overflow:hidden}
+.scf{height:100%;background:var(--gr);border-radius:2px;width:0%;transition:width .4s}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg2);border:1px solid var(--gnd);color:var(--gn);padding:10px 16px;border-radius:var(--rs);font-size:11px;font-weight:600;z-index:300;display:flex;align-items:center;gap:6px;transition:transform .4s cubic-bezier(.16,1,.3,1);box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.hwi{display:flex;gap:10px;align-items:flex-start;margin-bottom:14px}
+.hwc{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.hwt{font-size:13px;font-weight:700;margin-bottom:2px}
+.hwd{font-size:11px;color:var(--tx2);line-height:1.4}
+.spacer{height:30px}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 var(--cyd)}50%{box-shadow:0 0 0 8px transparent}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bg-orb{filter:none;opacity:.05}}
+.bty.dn{opacity:.65;cursor:default}.bty.dn:hover{border-color:var(--gnd);background:var(--bg2)}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div><div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
+<div class="app">
+<div class="hdr"><div class="logo-row"><div class="logo-dot">🧪</div><span class="logo-name">HumanQA</span></div><div class="logo-sub">Verified Humans · Real Testing · Instant Pay</div></div>
+<div class="pw"><span class="pw-l">Powered by</span><span class="pw-c"><span class="i">👽</span> Alien ID</span><span class="pw-c"><span class="i">🐙</span> GitHub</span><span class="pw-c"><span class="i">🔍</span> Greptile</span><span class="pw-c"><span class="i">⚡</span> Cline</span></div>
+<div class="ibar" id="idBar"><div class="iava">👤<div class="bdg">?</div></div><div class="iinf"><div class="ilbl">Alien ID · Proof of Human</div><div class="ival"><span class="dt"></span><span id="idText">Not Verified</span></div></div><div class="ibtn" id="idBtn">Verify →</div></div>
+<div class="tabs" role="tablist" id="tabBar"></div>
+<div id="tab-test" role="tabpanel"><div class="stats"><div class="st"><div class="stv" id="sOpen">7</div><div class="stl">Bounties</div></div><div class="st"><div class="stv g" id="sEarned">0 ALIEN</div><div class="stl">Earned</div></div><div class="st"><div class="stv p" id="sTesters">312</div><div class="stl">Testers</div></div></div><div class="shdr"><div class="sttl">🔥 Live Bounties</div><div class="sbdg">🛡️ ZK-VERIFIED ONLY</div></div><div id="bountyList"></div></div>
+<div id="tab-post" role="tabpanel" style="display:none"><div class="fcard"><h2>Post a Testing Bounty</h2><p class="sub">Only Alien ID–verified humans can claim. Pay via Alien Wallet.</p><div class="fg"><label class="fl">App Name</label><input class="fi" id="pName" placeholder="e.g. MyDeFi Wallet"></div><div class="fg"><label class="fl">GitHub Repo (optional)</label><input class="fi" id="pRepo" placeholder="https://github.com/your/repo"></div><div class="fg"><label class="fl">What to Test</label><textarea class="fi" id="pDesc" placeholder="Describe the testing task..."></textarea></div><div class="fg"><label class="fl">Test Type</label><div class="chr" id="chipRow"></div></div><div class="fg"><label class="fl">Reward per Tester (ALIEN)</label><input class="fi" type="number" id="pReward" placeholder="25" min="1"></div><div class="fg"><label class="fl">Max Testers</label><input class="fi" type="number" id="pMax" placeholder="20" min="1" max="100"></div><div id="postErr" style="font-size:11px;color:var(--rd);margin-bottom:8px;display:none"></div><button type="button" class="pbtn" id="postBtn">🚀 Post Bounty — Fund from Alien Wallet</button></div></div>
+<div id="tab-wallet" role="tabpanel" style="display:none"><div class="wbal"><div class="wl">Alien Wallet Balance</div><div class="wa" id="walBal">0.00</div><div class="wu">ALIEN</div><div class="wbtns"><button type="button" class="wb1">Deposit</button><button type="button" class="wb2">Withdraw</button></div></div><div style="font-size:13px;font-weight:600;margin-bottom:8px">Recent Activity</div><div id="walHist"></div></div>
+<div id="tab-about" role="tabpanel" style="display:none"><div class="fcard" style="margin-bottom:12px" id="howBox"></div><div class="bw"><div class="bwt">Built With ❤️ at Alien Hack</div><div class="bwg" id="bwGrid"></div></div></div>
+<div class="spacer"></div>
+</div>
+<div class="ov" id="vfOv"><div class="mdl" role="dialog" aria-modal="true" aria-label="Verify humanity" style="text-align:center"><div class="mbar"></div><div class="vico">👽</div><h2 style="font-size:17px">Verify Your Humanity</h2><p style="font-size:11px;color:var(--tx2);margin-bottom:4px">ZK proof generated on-device; only a proof is shared.</p><div class="vs" id="vSteps"><div class="vst" id="vs1"><div class="sn">1</div><span>Connect to Alien Network</span></div><div class="vst" id="vs2"><div class="sn">2</div><span>Biometric scan (ZK proof generated)</span></div><div class="vst" id="vs3"><div class="sn">3</div><span>Issue unique human credential</span></div><div class="vst" id="vs4"><div class="sn">4</div><span>Activate Alien Wallet</span></div></div><div class="scb"><div class="scf" id="scFill"></div></div><button type="button" class="pbtn" id="vfBtn">Begin Verification</button></div></div>
+<div class="ov" id="dtOv"><div class="mdl" role="dialog" aria-modal="true" aria-label="Bounty details" id="dtMdl"></div></div>
+<div class="toast" id="toast" role="alert"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
+function safeInt(v,fb){var n=parseInt(v,10);return isNaN(n)||n<1?fb:n}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+
+var TM={qa:{c:'tqa',l:'QA Test'},onboard:{c:'ton',l:'Onboarding'},bug:{c:'tbg',l:'Bug Hunt'},ux:{c:'tux',l:'UX Review'},code:{c:'tcd',l:'Code Review'}};
+
+// === ALIEN BRIDGE DETECTION + LIFECYCLE ===
+// When running inside Alien, window.__ALIEN_AUTH_TOKEN__ is injected by the host WebView.
+// We MUST send 'app:ready' or the host loading screen stays up forever.
+// Ref: https://docs.alien.org/react-sdk/lifecycle
+var ALIEN_TOKEN = window.__ALIEN_AUTH_TOKEN__ || null;
+var IS_IN_ALIEN = !!ALIEN_TOKEN;
+var DEMO_MODE = !IS_IN_ALIEN;
+
+// Send app:ready to host (non-React bridge API)
+// Fire-and-forget, idempotent, available since contract v0.0.1
+function sendAppReady(){
+  try {
+    // Try @alien_org/bridge send() if available
+    if(window.alien && typeof window.alien.send === 'function'){
+      window.alien.send('app:ready', {});
+    }
+    // Fallback: postMessage to parent (standard WebView bridge pattern)
+    if(window.parent !== window){
+      window.parent.postMessage(JSON.stringify({type:'app:ready',data:{}}),'*');
+    }
+  } catch(e){ /* silently fail in browser */ }
+}
+
+// === ALIEN LIFECYCLE EVENTS ===
+// Mini apps MUST dispatch 'app:ready' so the Alien host knows the app has loaded.
+// Without this, the host may show a loading spinner indefinitely.
+// See: https://docs.alien.org/react-sdk/lifecycle
+function emitAlienEvent(name, detail) {
+  // Method 1: postMessage to parent (WebView bridge pattern)
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: name, detail: detail || {} }, '*');
+    }
+  } catch(e) {}
+  // Method 2: Dispatch on window (event listener pattern)
+  try {
+    window.dispatchEvent(new CustomEvent(name, { detail: detail || {} }));
+  } catch(e) {}
+  // Method 3: Call bridge method directly if available
+  try {
+    if (ALIEN_BRIDGE && typeof ALIEN_BRIDGE.emit === 'function') {
+      ALIEN_BRIDGE.emit(name, detail || {});
+    }
+    if (ALIEN_BRIDGE && typeof ALIEN_BRIDGE.ready === 'function' && name === 'app:ready') {
+      ALIEN_BRIDGE.ready();
+    }
+  } catch(e) {}
+}
+// Fire app:ready immediately — app is a single HTML file, DOM is ready at script execution
+emitAlienEvent('app:ready', { version: '1.0.0', name: 'HumanQA' });
+
+var HOW=[
+{i:'👽',bg:'var(--cyg)',bd:'var(--cyd)',t:'Alien ID — Proof of Human',d:'Every tester verifies via Alien\'s ZK-proof identity. One human = one tester. No biometric data leaves your device.'},
+{i:'💰',bg:'var(--gnd)',bd:'var(--gnd)',t:'Alien Wallet — Instant Payments',d:'Bounty rewards paid instantly via native Alien Wallet. No middleman, no delays.'},
+{i:'🐙',bg:'var(--pud)',bd:'var(--pud)',t:'GitHub Integration',d:'Devs link repos when posting bounties. Testers file issues directly. Completed tests auto-generate GitHub Issues.'},
+{i:'🔍',bg:'#22d3ee18',bd:'#22d3ee33',t:'Greptile — AI Code Review Bounties',d:'Verified humans review PRs alongside Greptile AI analysis. Human + AI catches 3x more bugs.'},
+{i:'⚡',bg:'var(--ord)',bd:'var(--ord)',t:'Built with Cline',d:'This mini-app was vibe-coded using Cline, the AI coding agent in VS Code. First prompt to working app in under 1 hour.'},
+{i:'🏢',bg:'#ff4d6a22',bd:'#ff4d6a33',t:'Frontier Tower Community',d:'Bounties can be gated to Frontier Tower members for exclusive access to test and earn.'}
+];
+var BW=[
+{i:'👽',n:'Alien Protocol',h:1},{i:'🐙',n:'GitHub'},{i:'🔍',n:'Greptile'},{i:'⚡',n:'Cline'},{i:'🏢',n:'Frontier Tower'},
+{i:'🚀',n:'ACCELR8'},{i:'🧠',n:'Kalibr'},{i:'🤖',n:'AI'},{i:'🔒',n:'ProxLock'},{i:'🎯',n:'One Degree Labs'},{i:'🎪',n:'Dabl Club'},{i:'🐂',n:'Red Bull'}
+];
+
+var verified=false,earned=0,walletBal=0,walletHist=[],done=new Set();
+
+var bounties=[
+{id:1,title:'Test DeFi Swap Flow on Mobile',app:'AstroSwap',type:'qa',reward:25,max:20,claimed:14,sp:'Alien',si:'👽',desc:'Complete a token swap on mobile. Report UI bugs, failed txns, or confusing steps.',tasks:['Open app & connect Alien Wallet','Swap 10 USDC → ETH','Verify transaction on Alien Network','Screenshot any errors','Rate experience 1–5']},
+{id:2,title:'First-Time Onboarding Review',app:'NebulaChat',type:'onboard',reward:15,max:30,claimed:22,sp:'ACCELR8',si:'🚀',desc:'Sign up as a new user and document every friction point in the onboarding flow.',tasks:['Create account with Alien ID','Complete profile setup','Send your first message','Join a public channel','Report confusing steps']},
+{id:3,title:'Find & Report Critical Bugs',app:'ZenWallet',type:'bug',reward:50,max:10,claimed:4,sp:'Kalibr',si:'🧠',desc:'Stress-test the new wallet. 50 ALIEN per confirmed bug. Focus on edge cases.',tasks:['Test with 0 balance','Test max amount transfer','Try invalid addresses','Test network switching','Document steps to reproduce']},
+{id:4,title:'AI + Human Code Review Sprint',app:'OpenLedger',type:'code',reward:40,max:12,claimed:3,sp:'Greptile',si:'🔍',desc:'Review the latest PR alongside Greptile AI analysis. Flag issues the AI missed.',tasks:['Open GitHub PR #247','Run Greptile AI review','Read AI-flagged issues','Add human review comments','Submit combined report']},
+{id:5,title:'Cross-Browser Compatibility Test',app:'StellarDocs',type:'qa',reward:20,max:25,claimed:18,sp:'GitHub',si:'🐙',desc:'Test the doc editor across Chrome, Firefox, Safari. File issues directly to GitHub.',tasks:['Open editor in Chrome','Open editor in Firefox','Open editor in Safari','Compare formatting results','File GitHub Issues for bugs']},
+{id:6,title:'Onboard 3 Verified Humans',app:'Alien Social',type:'onboard',reward:10,max:50,claimed:31,sp:'Alien',si:'👽',desc:'Invite 3 real humans to create verified Alien ID accounts. Earn when they verify.',tasks:['Share your referral link','Friend 1 verifies Alien ID','Friend 2 verifies Alien ID','Friend 3 verifies Alien ID','All 3 activate Alien Wallet']},
+{id:7,title:'Frontier Tower Access Gate Test',app:'ProxLock Gate',type:'ux',reward:35,max:15,claimed:2,sp:'ProxLock',si:'🔒',desc:'Test the Alien ID–gated access for Frontier Tower. Verify digital pass at all entry points.',tasks:['Open ProxLock app','Connect Alien ID credential','Scan at main entrance','Scan at elevator gate','Report any access failures']}
+];
+
+// TABS (ARIA tablist)
+var tabDefs=[{k:'test',l:'🎯 Test'},{k:'post',l:'📋 Post'},{k:'wallet',l:'💰 Wallet'},{k:'about',l:'ℹ️ How'}];
+var tabBar=$('#tabBar');
+tabDefs.forEach(function(t,i){
+  var b=el('button','tab'+(i===0?' on':''),t.l);
+  b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-controls','tab-'+t.k);
+  b.setAttribute('aria-selected',i===0?'true':'false');
+  b.addEventListener('click',function(){switchTab(t.k,b)});
+  tabBar.appendChild(b);
+});
+
+// Make idBar keyboard accessible
+var idBarEl=$('#idBar');
+idBarEl.setAttribute('role','button');idBarEl.setAttribute('tabindex','0');
+idBarEl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();idBarEl.click()}});
+
+// CHIPS
+var chipRow=$('#chipRow');
+Object.keys(TM).forEach(function(k,i){
+  var b=el('button','ch'+(i===0?' on':''),TM[k].l);
+  b.type='button';b.dataset.v=k;
+  b.addEventListener('click',function(){chipRow.querySelectorAll('.ch').forEach(function(c){c.classList.remove('on')});b.classList.add('on')});
+  chipRow.appendChild(b);
+});
+
+// HOW TAB
+var howBox=$('#howBox');
+var h2e=el('h2','','How HumanQA Works');h2e.style.marginBottom='10px';howBox.appendChild(h2e);
+HOW.forEach(function(h){
+  var row=el('div','hwi');
+  var ico=el('div','hwc','');ico.textContent=h.i;ico.style.background=h.bg;ico.style.border='1px solid '+h.bd;
+  var inf=el('div');var t=el('div','hwt',h.t);var d=el('div','hwd',h.d);
+  inf.appendChild(t);inf.appendChild(d);row.appendChild(ico);row.appendChild(inf);howBox.appendChild(row);
+});
+var bwGrid=$('#bwGrid');
+BW.forEach(function(b){
+  var e=el('div','bwi'+(b.h?' hl':''));
+  var ic=el('span','bwc',b.i);e.appendChild(ic);e.appendChild(document.createTextNode(b.n));
+  bwGrid.appendChild(e);
+});
+
+// RENDER BOUNTIES
+function renderBounties(){
+  var c=$('#bountyList');c.innerHTML='';
+  $('#sOpen').textContent=bounties.length;
+  bounties.forEach(function(b){
+    var full=b.claimed>=b.max,isDone=done.has(b.id);
+    var pct=clamp(Math.round((b.claimed/b.max)*100),0,100);
+    var spots=Math.max(0,b.max-b.claimed);
+    var tm=TM[b.type]||TM.qa;
+    var card=el('div','bty'+(full?' full':'')+(isDone?' dn':''));
+    if(!full&&!isDone){card.setAttribute('role','button');card.setAttribute('tabindex','0');card.addEventListener('click',function(){openDetail(b.id)});card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(b.id)}})}
+
+    var top=el('div','btop');
+    top.appendChild(el('span','btag '+tm.c,tm.l));
+    if(full){var ft=el('span','bfl','FULL');ft.style.cssText='background:#ff4d6a22;color:var(--rd);border:1px solid #ff4d6a33';top.appendChild(ft)}
+    if(isDone){var dt=el('span','bfl','✓ DONE');dt.style.cssText='background:#00ffaa18;color:var(--gn);border:1px solid var(--gnd)';top.appendChild(dt)}
+    var sp=el('div','bsp');var si=el('span','si',b.si);sp.appendChild(si);sp.appendChild(document.createTextNode(b.sp));top.appendChild(sp);
+    var an=el('span','',b.app);an.style.cssText='font-size:10px;color:var(--tx3)';top.appendChild(an);
+    var rw=el('span','brw');var cn=el('span','cn','👽');rw.appendChild(cn);rw.appendChild(document.createTextNode(b.reward+' ALIEN'));top.appendChild(rw);
+    card.appendChild(top);
+    card.appendChild(el('div','bttl',b.title));
+    card.appendChild(el('div','bdsc',b.desc));
+
+    var mt=el('div','bmta');
+    var st=el('span',full?'cl':'lv',full?'Full':'Live');mt.appendChild(st);
+    mt.appendChild(el('span','','👥 '+b.claimed+'/'+b.max));
+    mt.appendChild(el('span','','🎫 '+spots+' left'));
+    card.appendChild(mt);
+
+    var pw=el('div','prw');var pb=el('div','prb');var pf=el('div','prf');pf.style.width=pct+'%';
+    pb.appendChild(pf);pw.appendChild(pb);
+    var pl=el('div','prl');var pd=el('span','dn',pct+'%');var ps=el('span','',spots+' spots');
+    pl.appendChild(pd);pl.appendChild(ps);pw.appendChild(pl);card.appendChild(pw);
+    c.appendChild(card);
+  });
+}
+
+// DETAIL MODAL
+function openDetail(id){
+  if(!verified){toast('⚠️ Verify your Alien ID first!','w');return}
+  var b=bounties.find(function(x){return x.id===id});
+  if(!b||b.claimed>=b.max||done.has(b.id))return;
+  var m=$('#dtMdl');m.innerHTML='';var tm=TM[b.type]||TM.qa;
+  m.appendChild(el('div','mbar'));
+  var top=el('div','btop');top.style.marginBottom='6px';
+  top.appendChild(el('span','btag '+tm.c,tm.l));
+  var sp=el('div','bsp');sp.appendChild(el('span','si',b.si));sp.appendChild(document.createTextNode(b.sp));top.appendChild(sp);
+  var rw=el('span','brw',b.reward+' ALIEN');top.appendChild(rw);m.appendChild(top);
+
+  var t=el('div','bttl',b.title);t.style.fontSize='17px';t.style.marginBottom='4px';m.appendChild(t);
+  var d=el('div','bdsc',b.desc);d.style.marginBottom='4px';m.appendChild(d);
+  var info=el('div','','👥 '+b.claimed+'/'+b.max+'  🔒 Alien ID required  🏷️ '+b.app);
+  info.style.cssText='font-size:10px;color:var(--tx3);margin-bottom:12px';m.appendChild(info);
+  m.appendChild(el('div','','✅ Complete all tasks to earn'));
+  m.lastChild.style.cssText='font-size:12px;font-weight:600;margin-bottom:6px';
+
+  var tl=el('div','tl');tl.id='tl-'+b.id;
+  var sbtn=el('button','sbtn','Complete all tasks to submit');sbtn.type='button';
+
+  b.tasks.forEach(function(tk){
+    var ti=el('div','ti');ti.setAttribute('role','button');ti.setAttribute('tabindex','0');
+    var tc=el('div','tc');var tt=el('span','tt',tk);
+    ti.appendChild(tc);ti.appendChild(tt);
+    function toggle(){ti.classList.toggle('ck');tc.textContent=ti.classList.contains('ck')?'✓':'';updBtn(b,tl,sbtn)}
+    ti.addEventListener('click',toggle);
+    ti.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+    tl.appendChild(ti);
+  });
+  m.appendChild(tl);
+  sbtn.addEventListener('click',function(){submitTest(b,sbtn)});
+  m.appendChild(sbtn);
+
+  var ft=el('div');ft.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between';
+  ft.appendChild(el('span','sbdg','🛡️ ZK-PROOF VERIFIED'));
+  var cls=el('button','','Close ✕');cls.type='button';cls.style.cssText='font-size:10px;color:var(--tx3);cursor:pointer;background:none;border:none;font-family:Outfit,sans-serif';
+  cls.addEventListener('click',closeDt);ft.appendChild(cls);m.appendChild(ft);
+  openOv('dtOv','.sbtn,.ti');
+}
+
+function updBtn(b,tl,btn){
+  var all=tl.querySelectorAll('.ti'),dn=tl.querySelectorAll('.ti.ck');
+  if(dn.length===all.length){btn.classList.add('rdy');btn.textContent='🚀 Submit — Claim '+b.reward+' ALIEN'}
+  else{btn.classList.remove('rdy');btn.textContent='Complete all tasks ('+dn.length+'/'+all.length+')'}
+}
+
+function submitTest(b,btn){
+  if(b.claimed>=b.max){toast('⚠️ Bounty is full','w');return}
+  if(done.has(b.id)){toast('⚠️ Already submitted','w');return}
+  earned+=b.reward;walletBal+=b.reward;
+  $('#sEarned').textContent=earned+' ALIEN';$('#walBal').textContent=walletBal.toFixed(2);
+  b.claimed++;done.add(b.id);
+  btn.classList.add('done');btn.textContent='✅ Submitted — '+b.reward+' ALIEN Paid!';
+  walletHist.unshift({t:'earn',a:b.reward,l:'QA: '+b.app+' ('+b.sp+')',tm:'Just now'});
+  renderHist();toast('💰 '+b.reward+' ALIEN earned for testing '+b.app);
+  setTimeout(function(){closeDt();renderBounties()},1800);
+}
+function closeDt(){closeOv('dtOv')}
+
+// TABS
+function switchTab(name,btn){
+  tabBar.querySelectorAll('[role="tab"]').forEach(function(t){t.classList.remove('on');t.setAttribute('aria-selected','false')});
+  btn.classList.add('on');btn.setAttribute('aria-selected','true');
+  ['test','post','wallet','about'].forEach(function(t){$('#tab-'+t).style.display=t===name?'block':'none'});
+}
+
+// POST BOUNTY
+$('#postBtn').addEventListener('click',postBounty);
+function postBounty(){
+  var err=$('#postErr');err.style.display='none';
+  if(!verified){toast('⚠️ Verify Alien ID first','w');return}
+  var name=$('#pName').value.trim(),desc=$('#pDesc').value.trim(),repo=$('#pRepo').value.trim();
+  var reward=clamp(safeInt($('#pReward').value,25),1,1000);
+  var max=clamp(safeInt($('#pMax').value,20),1,100);
+  var type=(chipRow.querySelector('.ch.on')||{}).dataset;type=type?type.v:'qa';
+  if(!name){showErr(err,'Enter an app name.');return}
+  var cost=reward*max;
+  if(walletBal<cost){showErr(err,'Insufficient balance. Need '+cost+' ALIEN, have '+walletBal.toFixed(2)+'.');return}
+  bounties.unshift({id:Date.now(),title:name,app:name,type:type,reward:reward,max:max,claimed:0,sp:'You',si:'🧑',
+    desc:desc||'Complete testing tasks for '+name+(repo?' (GitHub linked)':''),
+    tasks:['Open the app','Complete main user flow','Report any issues found','Take screenshots as evidence','Rate the experience 1–5']});
+  walletBal-=cost;$('#walBal').textContent=walletBal.toFixed(2);
+  walletHist.unshift({t:'fund',a:-cost,l:'Fund: '+name,tm:'Just now'});
+  renderHist();renderBounties();toast('✅ Bounty posted! '+max+' human testers can claim.');
+  $('#pName').value='';$('#pDesc').value='';$('#pRepo').value='';$('#pReward').value='';$('#pMax').value='';
+  setTimeout(function(){tabBar.children[0].click()},1200);
+}
+function showErr(e,m){e.textContent=m;e.style.display='block'}
+
+// WALLET HISTORY
+function renderHist(){
+  var c=$('#walHist');c.innerHTML='';
+  if(!walletHist.length){var e=el('div','','No activity yet. Verify & start testing!');e.style.cssText='text-align:center;padding:24px;color:var(--tx3);font-size:12px';c.appendChild(e);return}
+  walletHist.forEach(function(h){
+    var r=el('div','hi');
+    var ic=el('div','hic',h.t==='earn'?'💰':h.t==='fund'?'📋':'🎁');
+    ic.style.background=h.t==='earn'?'#00ffaa12':h.t==='fund'?'#8b5cf612':'#00e5ff12';
+    var inf=el('div','hin');inf.appendChild(el('div','hil',h.l));inf.appendChild(el('div','hit',h.tm));
+    var am=el('div','hia',(h.a>0?'+':'')+h.a+' ALIEN');am.style.color=h.a>0?'var(--gn)':'var(--rd)';
+    r.appendChild(ic);r.appendChild(inf);r.appendChild(am);c.appendChild(r);
+  });
+}
+
+// VERIFY — branches on Alien bridge availability
+function setVerified(bonusAmt, msg){
+  verified=true;walletBal=bonusAmt;$('#walBal').textContent=bonusAmt.toFixed(2);
+  walletHist.unshift({t:'bonus',a:bonusAmt,l:'Welcome bonus (verified human)',tm:'Just now'});
+  renderHist();
+  var bar=$('#idBar');bar.classList.add('vf');$('#idText').textContent='Verified Human';
+  $('#idBtn').textContent='✓ Active';bar.querySelector('.bdg').textContent='✓';
+  bar.style.cursor='default';bar.removeAttribute('tabindex');bar.removeAttribute('role');
+  toast(msg);
+}
+
+// Auto-verify if running inside Alien (token injected by host)
+if(IS_IN_ALIEN){
+  setVerified(100,'🎉 Alien ID detected — verified via host token!');
+} else {
+  // Demo mode: click to open simulated verification
+  $('#idBar').addEventListener('click',function(){if(!verified)openOv('vfOv','#vfBtn')});
+}
+
+$('#vfBtn').addEventListener('click',runVerify);
+function runVerify(){
+  var btn=$('#vfBtn');btn.textContent='Verifying...';btn.disabled=true;btn.style.opacity='.5';
+  var fill=$('#scFill');
+  var steps=[{e:'vs1',s:400,d:1300,p1:'15%',p2:'30%'},{e:'vs2',s:1500,d:2800,p1:'40%',p2:'60%'},{e:'vs3',s:3000,d:4000,p1:'65%',p2:'80%'},{e:'vs4',s:4200,d:5000,p1:'85%',p2:'100%'}];
+  steps.forEach(function(s){
+    setTimeout(function(){$('#'+s.e).classList.add('a');fill.style.width=s.p1},s.s);
+    setTimeout(function(){var e=$('#'+s.e);e.classList.remove('a');e.classList.add('d');e.querySelector('.sn').textContent='✓';fill.style.width=s.p2},s.d);
+  });
+  setTimeout(function(){
+    closeOv('vfOv');
+    setVerified(100,'🎉 Alien ID verified! 100 ALIEN welcome bonus deposited.');
+    setTimeout(resetVf,500);
+  },5500);
+}
+function resetVf(){
+  ['vs1','vs2','vs3','vs4'].forEach(function(s,i){var e=$('#'+s);e.classList.remove('d','a');e.querySelector('.sn').textContent=String(i+1)});
+  $('#scFill').style.width='0%';var b=$('#vfBtn');b.textContent='Begin Verification';b.disabled=false;b.style.opacity='1';
+}
+
+// OVERLAYS with focus management
+var lastFocus=null;
+function openOv(id,focusSel){
+  lastFocus=document.activeElement;
+  var ov=$('#'+id);ov.classList.add('show');
+  setTimeout(function(){var f=focusSel?ov.querySelector(focusSel):ov.querySelector('button,[tabindex="0"]');if(f)f.focus()},50);
+}
+function closeOv(id){
+  $('#'+id).classList.remove('show');
+  if(lastFocus&&lastFocus.focus)setTimeout(function(){lastFocus.focus()},0);
+}
+$('#vfOv').addEventListener('click',function(e){if(e.target===this)closeOv('vfOv')});
+$('#dtOv').addEventListener('click',function(e){if(e.target===this)closeDt()});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){if($('#dtOv').classList.contains('show'))closeDt();else if($('#vfOv').classList.contains('show'))closeOv('vfOv')}
+});
+
+// Stub deposit/withdraw buttons
+document.querySelectorAll('.wbtns button').forEach(function(b){
+  b.addEventListener('click',function(){toast('Demo mode — wallet actions not wired yet','w')});
+});
+
+// TOAST
+function toast(msg,type){
+  var t=$('#toast');t.style.borderColor=type==='w'?'#ff9f4344':'var(--gnd)';
+  t.style.color=type==='w'?'var(--or)':'var(--gn)';t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show')},3000);
+}
+
+// INIT
+renderBounties();renderHist();
+
+// Show mode indicator
+if(DEMO_MODE){
+  var badge=el('div','','🧪 DEMO MODE — Open inside Alien for real auth');
+  badge.style.cssText='text-align:center;font-family:JetBrains Mono,monospace;font-size:9px;color:var(--or);background:var(--ord);border:1px solid var(--or);border-radius:8px;padding:6px 12px;margin:-6px 0 10px;letter-spacing:.5px';
+  var hdr=$('.hdr');hdr.parentNode.insertBefore(badge,hdr.nextSibling);
+}
+
+// Signal to Alien host that mini app is ready to display
+// Without this, the host loading screen stays up indefinitely
+// Ref: https://docs.alien.org/react-sdk/lifecycle
+sendAppReady();
+})();
+</script>
+</body>
+</html>
